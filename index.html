@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Nice 兔 Meet you · 四百年的国际对话</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@300;400;600;700&family=ZCOOL+QingKe+HuangYou&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js">
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/echarts-wordcloud@2.1.0/dist/echarts-wordcloud.min.js">
+  </script>
+  <style>
+    :root {
+      --c1: #D48982;
+      --c2: #DFB199;
+      --c3: #C7A17D;
+      --c4: #E6CFB4;
+      --bg: #faf7f2;
+      --text: #3e3a37;
+      --text-light: #6b4c3b;
+      --card-bg: rgba(255, 255, 255, 0.78);
+      --shadow: 0 6px 22px rgba(180, 120, 80, 0.09);
+      --border: rgba(215, 185, 155, 0.45);
+    }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Noto Serif SC', '楷体', 'KaiTi', serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+    html {
+      scroll-behavior: smooth;
+      scroll-snap-type: y mandatory;
+    }
+    .sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 220px;
+      height: 100vh;
+      background: linear-gradient(180deg, #8b4a3d 0%, #5a2e28 100%);
+      z-index: 1000;
+      padding: 22px 0;
+      overflow-y: auto;
+      box-shadow: 4px 0 20px rgba(0, 0, 0, 0.12);
+    }
+    .sidebar-logo {
+      padding: 0 18px 18px;
+      border-bottom: 1px solid rgba(255, 240, 220, 0.2);
+      margin-bottom: 14px;
+      text-align: center;
+    }
+    .sidebar-logo h2 {
+      font-family: 'Ma Shan Zheng', cursive;
+      color: #fce8d5;
+      font-size: 17px;
+      font-weight: 400;
+      letter-spacing: 2px;
+    }
+    .sidebar-logo span {
+      color: #DFB199;
+      font-size: 9px;
+      display: block;
+      margin-top: 3px;
+      letter-spacing: 2px;
+    }
+    .nav-item {
+      display: block;
+      padding: 10px 18px;
+      color: rgba(252, 235, 210, 0.7);
+      text-decoration: none;
+      font-size: 12px;
+      border-left: 3px solid transparent;
+      cursor: pointer;
+      transition: 0.3s;
+      font-family: 'ZCOOL QingKe HuangYou', sans-serif;
+      letter-spacing: 1px;
+    }
+    .nav-item:hover,
+    .nav-item.active {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.06);
+      border-left-color: #DFB199;
+    }
+    .nav-item.active {
+      font-weight: 500;
+      background: rgba(255, 255, 255, 0.1);
+    }
+    .main {
+      margin-left: 220px;
+      min-height: 100vh;
+    }
+    .page {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 2.8rem 2rem;
+      position: relative;
+      scroll-snap-align: start;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+    .page.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .page-content {
+      max-width: 1000px;
+      width: 100%;
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      border-radius: 2rem 1rem 2rem 1rem;
+      padding: 2rem 2.2rem;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+    .page-content.cover-card,
+    .page-content.legend-card {
+      max-width: 90vw;
+      padding: clamp(1.2rem, 3vw, 2.5rem) clamp(1rem, 4vw, 2.8rem);
+      font-size: clamp(0.85rem, 1.5vw, 1rem);
+    }
+    h1 {
+      font-family: 'Ma Shan Zheng', cursive;
+      font-size: clamp(2.2rem, 5vw, 3.2rem);
+      font-weight: 400;
+      color: #b45f4a;
+    }
+    h2 {
+      font-family: 'ZCOOL QingKe HuangYou', cursive;
+      font-size: clamp(1.4rem, 3vw, 2rem);
+      font-weight: 400;
+      color: #9b6e5c;
+      border-left: 6px solid #d48982;
+      padding-left: 0.7rem;
+      margin-bottom: 1rem;
+    }
+    h3 {
+      font-family: 'ZCOOL QingKe HuangYou', cursive;
+      font-size: 1.15rem;
+      color: #b45f4a;
+      margin: 1.2rem 0 0.5rem;
+    }
+    .golden-sentence {
+      display: inline;
+      position: relative;
+      cursor: default;
+      transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      padding: 0.1rem 0.3rem;
+      border-radius: 6px;
+      background: transparent;
+      border-left: 3px solid transparent;
+      font-weight: 400;
+      color: inherit;
+      box-shadow: none;
+      letter-spacing: 0;
+    }
+    .golden-sentence:hover {
+      background: linear-gradient(135deg, #fff8f0 0%, #fef0e6 100%);
+      border-left: 4px solid #d48982;
+      padding: 0.15rem 0.5rem;
+      font-weight: 700;
+      color: #9b3a2e;
+      letter-spacing: 1px;
+      box-shadow: 0 4px 14px rgba(180, 120, 80, 0.18);
+      transform: translateX(2px);
+    }
+    .quote-block {
+      background: rgba(255, 243, 235, 0.7);
+      border-left: 4px solid #d48982;
+      padding: 0.9rem 1.3rem;
+      margin: 1rem 0;
+      border-radius: 0 10px 10px 0;
+      font-size: 0.95rem;
+      line-height: 1.7;
+      backdrop-filter: blur(2px);
+    }
+    .text-card {
+      background: #fdf8f3;
+      border-radius: 0.8rem;
+      padding: 0.9rem 1.2rem;
+      margin: 0.8rem 0;
+      font-size: 0.9rem;
+      line-height: 1.85;
+      color: var(--text-light);
+      border: 1px solid var(--border);
+    }
+    .chart-box {
+      width: 100%;
+      height: 340px;
+      margin: 1.2rem 0;
+      background: rgba(255, 250, 245, 0.5);
+      border-radius: 1.2rem;
+      padding: 0.5rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    }
+    .chart-box.tall {
+      height: 400px;
+    }
+    .chart-box.small {
+      height: 260px;
+    }
+    .wordcloud-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 0.8rem;
+      margin: 0.8rem 0;
+    }
+    .wc-item {
+      background: #fefaf5;
+      border-radius: 1rem;
+      padding: 0.6rem;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+    }
+    .wc-item h3 {
+      font-size: 0.75rem;
+      color: #7b5e4e;
+      margin-bottom: 0.15rem;
+      text-align: center;
+    }
+    .wc-chart {
+      width: 100%;
+      height: 130px;
+    }
+    .platform-tabs {
+      display: flex;
+      gap: 0.8rem;
+      margin-bottom: 1.2rem;
+      flex-wrap: wrap;
+    }
+    .platform-tab {
+      padding: 0.45rem 1.2rem;
+      border-radius: 2rem;
+      font-family: 'ZCOOL QingKe HuangYou', sans-serif;
+      font-size: 0.9rem;
+      letter-spacing: 1px;
+      cursor: pointer;
+      background: rgba(255, 243, 235, 0.6);
+      border: 1px solid var(--border);
+      color: var(--text-light);
+      transition: 0.3s;
+    }
+    .platform-tab:hover,
+    .platform-tab.active {
+      background: #d48982;
+      color: #fff;
+      border-color: #d48982;
+    }
+    .platform-section {
+      display: none;
+    }
+    .platform-section.active {
+      display: block;
+    }
+    .btn {
+      background: #d48982;
+      color: #fff;
+      border: none;
+      padding: 0.55rem 1.4rem;
+      border-radius: 2rem;
+      font-family: 'ZCOOL QingKe HuangYou', sans-serif;
+      font-size: 0.95rem;
+      letter-spacing: 2px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(180, 95, 74, 0.25);
+      transition: 0.3s;
+      margin-top: 0.8rem;
+    }
+    .btn:hover {
+      background: #b45f4a;
+      transform: translateY(-2px);
+    }
+    .deco-img {
+      border-radius: 0.2rem;
+      box-shadow: none;
+      opacity: 0.88;
+      transition: opacity 0.3s;
+    }
+    .deco-img:hover {
+      opacity: 1;
+    }
+    .img-left {
+      float: left;
+      max-width: 100px;
+      margin: 0.15rem 0.9rem 0.3rem 0;
+    }
+    .img-right {
+      float: right;
+      max-width: 100px;
+      margin: 0.15rem 0 0.3rem 0.9rem;
+    }
+    .img-center-small {
+      display: block;
+      margin: 0.5rem auto;
+      max-width: 110px;
+    }
+    .clearfix::after {
+      content: "";
+      display: table;
+      clear: both;
+    }
+    /* 视频样式 */
+    .cover-video {
+      width: 100%;
+      max-width: 600px;
+      border-radius: 1.4rem;
+      box-shadow: 0 6px 24px rgba(180, 120, 80, 0.15);
+      margin: 0 auto 1.2rem;
+      display: block;
+      object-fit: cover;
+      aspect-ratio: 16 / 9;
+      background: #2a1a14;
+    }
+    .rabbit-nav {
+      position: fixed;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .rabbit-btn {
+      width: 26px;
+      height: 26px;
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      opacity: 0.6;
+      transition: 0.3s;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.1));
+    }
+    .rabbit-btn svg {
+      width: 100%;
+      height: 100%;
+    }
+    .rabbit-btn.active {
+      opacity: 1;
+      transform: scale(1.2);
+      filter: drop-shadow(0 0 8px #d48982);
+    }
+    .jump-rabbit {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 999;
+      background: none;
+      border: none;
+      cursor: pointer;
+      animation: bounce 2s infinite;
+    }
+    .jump-rabbit svg {
+      width: 40px;
+      height: 40px;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.15));
+    }
+    @keyframes bounce {
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-8px);
+      }
+    }
+    .qa-pair {
+      margin-bottom: 1rem;
+      border-bottom: 1px dashed #e2cdbc;
+      padding-bottom: 0.5rem;
+    }
+    .qa-q {
+      font-weight: 700;
+      color: #b45f4a;
+      margin-bottom: 0.15rem;
+      font-size: 0.85rem;
+    }
+    .qa-a {
+      color: #3e3a37;
+      line-height: 1.65;
+      font-size: 0.82rem;
+    }
+    details summary {
+      font-weight: bold;
+      color: #9b6e5c;
+      cursor: pointer;
+      padding: 0.3rem 0;
+      font-family: 'ZCOOL QingKe HuangYou', sans-serif;
+      font-size: 0.9rem;
+    }
+    .post-item {
+      margin-bottom: 10px;
+      border-bottom: 1px solid #e0d6ca;
+      padding-bottom: 8px;
+    }
+    @media (max-width: 850px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      .main {
+        margin-left: 0;
+      }
+      .page {
+        padding: 1.5rem 0.6rem;
+      }
+      .page-content.cover-card,
+      .page-content.legend-card {
+        max-width: 96vw;
+        padding: 1rem 1.2rem;
+      }
+      .cover-video {
+        max-width: 100%;
+        border-radius: 1rem;
+      }
+      .img-left,
+      .img-right {
+        float: none;
+        display: block;
+        margin: 0.3rem auto;
+        max-width: 120px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-logo"><h2>Nice 兔 Meet you</h2><span>Tu'er Ye · Rabbit God</span></div>
+    <a class="nav-item active" data-target="cover">封面 · 序章</a>
+    <a class="nav-item" data-target="page2">传说 · 根脉</a>
+    <a class="nav-item" data-target="page3">匠心 · 坚守</a>
+    <a class="nav-item" data-target="page4">创新 · 活化</a>
+    <a class="nav-item" data-target="page5">对话 · 世界</a>
+    <a class="nav-item" data-target="page6">社媒 · 回声</a>
+    <a class="nav-item" data-target="page7">归途 · 尾声</a>
+    <a class="nav-item" data-target="page8">溯源 · 来处</a>
+  </nav>
+  <div class="rabbit-nav" id="rabbitNav"></div>
+  <button class="jump-rabbit" id="jumpRabbit" title="下一页">
+    <svg viewBox="0 0 60 60"><ellipse cx="30" cy="22" rx="12" ry="8" fill="#D48982"/><circle cx="24" cy="18" r="2.2" fill="white"/><circle cx="36" cy="18" r="2.2" fill="white"/><circle cx="25" cy="17" r="1" fill="#3e3a37"/><circle cx="35" cy="17" r="1" fill="#3e3a37"/><ellipse cx="30" cy="26" rx="3" ry="1.6" fill="#b45f4a"/><ellipse cx="22" cy="46" rx="6" ry="4" fill="#DFB199" transform="rotate(-20 22 46)"/><ellipse cx="38" cy="46" rx="6" ry="4" fill="#DFB199" transform="rotate(20 38 46)"/><path d="M28 46 L30 54 L32 46" fill="#D48982"/></svg>
+  </button>
+  <div class="main" id="mainContent">
+
+    <!-- 封面 -->
+    <section class="page" id="cover" style="background:#f9f1e7;text-align:center;opacity:1;transform:none;">
+      <div class="page-content cover-card" style="text-align:center;">
+        <video class="cover-video" src="兔儿爷.mp4" autoplay muted loop playsinline preload="metadata" poster="https://i.postimg.cc/8Fgw2R1z/tu-er-ye-gua-zhui.png">
+          您的浏览器不支持视频播放。
+        </video>
+        <img src="https://i.postimg.cc/8Fgw2R1z/tu-er-ye-gua-zhui.png" alt="兔儿爷挂坠" class="deco-img" style="max-width:70px;margin-bottom:0.6rem;">
+        <div style="display:flex;align-items:center;justify-content:center;gap:0.8rem;flex-wrap:wrap;">
+          <h1 style="margin:0;">Nice 兔 Meet you</h1>
+          <img src="https://i.postimg.cc/SnMD1TpR/fang-xing-yu-tu-ben-yue-zhong-qiu-tu.png" alt="玉兔奔月" class="deco-img" style="max-width:70px;">
+        </div>
+        <p style="font-size:clamp(1rem,2.5vw,1.4rem);font-family:'Ma Shan Zheng',cursive;color:#8b5b4a;margin-top:0.3rem;">四百年的国际对话</p>
+        <p style="color:#5e4b3c;margin-top:0.5rem;font-size:clamp(0.8rem,1.4vw,0.92rem);line-height:1.8;">杨梅竹斜街的青石板路被岁月磨得温润，拐进一间临街小屋，泥土与矿物颜料的味道扑面而来。架子上、案几上，一尊尊兔儿爷或骑虎、或坐象、或身披铠甲、或身着宇航服，静静注视着往来的人们。这里是北京泥彩塑第五代传承人张忠强的兔儿爷工作室，也是他亲手打造的、面向世界的"国际会客厅"。四百多年的民俗传说，十几道工序的匠心坚守，一场又一场跨越语言与肤色的对话，都在这方小小的空间里，缓缓流淌。</p>
+        <button class="btn" onclick="document.getElementById('page2').scrollIntoView({behavior:'smooth'})">✨ 月宫旧话</button>
+      </div>
+    </section>
+
+    <!-- 第2页：传说·根脉 -->
+    <section class="page" id="page2" style="background:#f4ede4;">
+      <div class="page-content legend-card clearfix">
+        <h2>🌕 传说 · 根脉</h2>
+        <img src="https://i.postimg.cc/4Y9B2LTs/chang-e.png" alt="嫦娥" class="deco-img img-right" style="max-width:90px;">
+        <p style="font-size:clamp(0.8rem,1.4vw,0.92rem);line-height:1.9;text-indent:2em;">北京兔儿爷是国家级非物质文化遗产，始于明代，盛于清代，是老北京中秋祭月的核心符号。它源于一段温暖的传说：古时京城突发瘟疫，百姓受苦无医，月宫中的玉兔受嫦娥所托，下凡为民祛病消灾。为了行走人间，玉兔化作身披铠甲的将军，走街串巷送药救人，瘟疫散去后，百姓为感念恩德，便用泥塑做成兔首人身的形象，尊称为"兔儿爷"。它亦神、亦人、亦玩具，既是平安的守护神，也是几代北京人的童年记忆。</p>
+        <p style="font-size:clamp(0.8rem,1.4vw,0.92rem);line-height:1.9;text-indent:2em;">对张忠强而言，兔儿爷早已不是一件简单的手工艺品，而是融入生命的执念。<span class="golden-sentence">"兔儿爷是我的一切。"</span>这句话他说得平静，却字字千钧。</p>
+      </div>
+    </section>
+
+    <!-- 第3页：匠心·坚守 -->
+    <section class="page" id="page3" style="background:#f8f0e6;">
+      <div class="page-content clearfix">
+        <h2>✋ 匠心 · 坚守</h2>
+        <img src="https://i.postimg.cc/18qJ7CZ3/zhen-shi-tu-er-ye1.png" alt="兔儿爷实物" class="deco-img img-left" style="max-width:100px;">
+        <p style="font-size:0.92rem;line-height:1.9;text-indent:2em;">他出生于泥塑技艺世家，从小就爱在泥土里摸爬滚打，捏小猫、捏小狗、捏小兔，捏得像模像样，总能引来一群孩子围观。上世纪八十年代，消失了近三十年的兔儿爷技艺，被老艺人双起翔重新恢复。得知消息的张忠强，立刻开始模仿、学习、制作，从此一头扎进兔儿爷的世界。从最初在酒店门口售卖，到开店经营养家糊口，再到如今扛起非遗传承的社会责任，四十多年时光，他从一个爱玩泥的少年，变成了坚守手艺的匠人。他说，<span class="golden-sentence">早年这是饭碗，如今这是责任，是沉甸甸、不能放下的担子。</span></p>
+        <p style="font-size:0.92rem;line-height:1.9;text-indent:2em;">兔儿爷的制作，讲究"三分塑，七分彩"，前后十几道工序，容不得半点敷衍。挖泥、晾晒、泡泥、澄泥、捶打、做坯、制模、翻坯、修坯、打磨、上底色、彩绘、上漆、装盒，每一步都考验耐心与功力。为了让泥坯更结实、不开裂、韧性更强，张忠强在传统工艺上做了改良——在泥里加入新棉花，再把泥"醒"上一个月、半年甚至更久。时间越久，泥性越温和，做出的兔儿爷越坚固耐看。他常说，老手艺不能丢，但老手艺可以变得更适合当下。</p>
+        <div class="wordcloud-grid" id="masterWordclouds"></div>
+        <p style="font-size:0.8rem;color:#8b6b5a;">▲ 传承人高频词云，词语越大频次越高。</p>
+      </div>
+    </section>
+
+    <!-- 第4页：创新·活化 -->
+    <section class="page" id="page4" style="background:#efe3d7;">
+      <div class="page-content clearfix">
+        <h2>🚀 创新 · 活化</h2>
+        <img src="https://i.postimg.cc/ZWdVs7z2/zhen-shi-tu-er-ye2.png" alt="兔儿爷实物" class="deco-img img-right" style="max-width:95px;">
+        <p style="font-size:0.92rem;line-height:1.9;text-indent:2em;">由于历史原因，古代兔儿爷留存下来的实物极少，仅有故宫、白云观及少数藏家有保存。在有限资料里，张忠强一边潜心复原故宫馆藏的经典造型，守住文化的根脉；一边大胆创新，推出北京中轴线系列、二十四节气系列、北京城门系列、航天主题系列，让古老兔儿爷跟上时代。</p>
+        <p style="font-size:0.92rem;line-height:1.9;text-indent:2em;">2026马年，他专程前往内蒙古鄂伦春采风，把当地文化融入创作。鄂伦春的马矮小敦实、耐力极强，他便以此为原型；用柿子蒂寓意"事事如意、四季平安"，松塔象征"人丁兴旺、家业兴旺"，葫芦代表"福禄"，狍角帽象征民族符号与力量，蝴蝶纹样寓意"耄耋长寿"，再配上福字，把一整套吉祥文化完整放进一尊兔儿爷里。他坚信，美术作品要为当下服务，要让老百姓喜欢、愿意买、愿意摆，非遗才能真正"活"起来，而不是锁在博物馆里，变成没有呼吸的标本。</p>
+        <p style="font-size:0.92rem;line-height:1.9;text-indent:2em;">这些年，张忠强走进校园、走进社区，一边教孩子们认识兔儿爷，一边观察年轻人喜欢什么造型、什么颜色。他发现，年轻人喜欢新潮、喜欢科技、喜欢有故事的设计，于是便有了"航天兔儿爷"——让兔儿爷穿上宇航服、骑上火箭，飞向太空。这个作品一亮相就大受欢迎，成为年轻人最爱的款式之一。他说：<span class="golden-sentence">"创新不能乱改，根要守住，魂不能丢。但样子可以新，题材可以新，让传统文化走进现代生活，才是最好的传承。"</span></p>
+        <div class="chart-box" id="bubbleMaster"></div>
+        <p style="font-size:0.8rem;color:#8b6b5a;text-align:center;">▲ 传承人LDA主题气泡图</p>
+      </div>
+    </section>
+
+    <!-- 第5页：对话·世界 -->
+    <section class="page" id="page5" style="background:#f0e9df;">
+      <div class="page-content clearfix">
+        <h2>🌍 对话 · 世界</h2>
+        <img src="https://i.postimg.cc/mPH8pXG2/chang-e-yu-tu.png" alt="嫦娥玉兔" class="deco-img img-right" style="max-width:85px;">
+        <p style="font-size:0.92rem;line-height:1.9;text-indent:2em;">如今，他的工作室早已不只是制作与售卖的地方，而是真正的"国际会客厅"。张忠强去过十五个国家和地区做文化交流，也接待过数不清的外国访客。每当他拿起一块泥土，现场捏出一只小动物、一只小兔子，外国人总会瞪大双眼，满脸震惊与敬佩。他们最先被兔儿爷的造型吸引：威风凛凛的铠甲、猛虎坐骑、鲜艳浓烈的色彩，视觉冲击力极强。再听他讲玉兔下凡、舍己救人的传说，便慢慢读懂了中国文化里的善良、感恩与守护精神。</p>
+        <p style="font-size:0.92rem;line-height:1.9;text-indent:2em;">有人把兔儿爷叫作"兔头人"，有人把它比作西方文化里的守护神，有人联想到自己国家的月亮神话。张忠强说，<span class="golden-sentence">凡是能看到月亮的地方，就有关于月亮的故事，每一种文化都追求平安、吉祥、幸福，这是全世界共通的情感。</span>他从不强行灌输文化，更不刻意说教，他相信"水到渠成"：当人们喜欢上兔儿爷，自然会想去了解它；了解它，就会爱上它背后的城市与文化。</p>
+        <div class="chart-box" id="radarEmotion"></div>
+        <p style="font-size:0.8rem;color:#8b6b5a;text-align:center;">▲ 八维情感雷达图：传承人 vs 留学生</p>
+        <p style="font-size:0.92rem;line-height:1.9;text-indent:2em;">来自马来西亚的留学生梁同学，在北京已经读书三年。来中国之前，她只在网上看过兔儿爷的图片，可真正站在工作室里，看见满屋子色彩鲜艳、造型威武的兔儿爷时，还是被强烈震撼。</p>
+        <p style="font-size:0.92rem;line-height:1.9;text-indent:2em;">"我们马来西亚也有嫦娥和玉兔的传说，但我们的玉兔是娇小可爱、乖乖待在嫦娥身边的样子。<span class="golden-sentence">我从来没想过，兔子可以是将军，可以穿铠甲、骑老虎，这么威风。</span>"</p>
+        <p style="font-size:0.92rem;line-height:1.9;text-indent:2em;">她一边看，一边惊叹。听完张忠强讲制作工艺——往泥里加棉花、醒泥几个月、一笔一画手工彩绘，她忽然意识到：<span class="golden-sentence">非遗并不是高高在上、隔着玻璃柜的展品，而是有温度、有故事、有人情味的活文化。</span></p>
+        <p style="font-size:0.92rem;line-height:1.9;text-indent:2em;">"它离我们很近，就在生活里。"</p>
+        <div class="chart-box small" id="pieSentiment"></div>
+        <p style="font-size:0.8rem;color:#8b6b5a;text-align:center;">▲ 正负情感占比（左传承人·右留学生）</p>
+        <p style="font-size:0.92rem;line-height:1.9;text-indent:2em;">在她眼里，北京和马来西亚很像，多元、包容，不同文化能在这里和平共处、彼此欣赏。而兔儿爷，正是这种包容文化的最好代表。她最喜欢航天主题兔儿爷，传统手艺遇上现代科技，又有趣又有力量。她说，如果向家乡朋友介绍兔儿爷，她会先从好看的造型入手，先吸引大家的目光，再慢慢讲传说、讲工艺、讲吉祥寓意，让大家一步步走近这只来自中国的"守护神"。</p>
+      </div>
+    </section>
+
+    <!-- 第6页：社媒·回声（分平台） -->
+    <section class="page" id="page6" style="background:#f8f3eb;">
+      <div class="page-content clearfix">
+        <h2>📱 社媒 · 回声</h2>
+        <img src="https://i.postimg.cc/PCw2V3nV/tu-er-ye-qi-yuan-gu-hua.png" alt="兔儿爷古画" class="deco-img img-right" style="max-width:85px;">
+        <p style="font-size:0.92rem;line-height:1.9;text-indent:2em;">在杨梅竹斜街街头，我们还遇到了两位英国游客。他们被兔儿爷的造型吸引，停下脚步拍照、询问。他们把兔儿爷称作"兔头将军"，觉得它像西方文化里的守护精灵。虽然语言不完全相通，但当他们看到兔儿爷身上的吉祥纹样、听到"平安、健康、好运"的解释时，频频点头，脸上露出理解而温暖的笑容。文化的差异，在一只小泥兔面前，悄悄融化。</p>
+        <p style="font-size:0.92rem;line-height:1.9;text-indent:2em;">整合B站、微博、小红书4,278条有效讨论，按平台分别透视情感温度、话题焦点与传播脉络。</p>
+        <div class="platform-tabs" id="platformTabs">
+          <span class="platform-tab active" data-platform="bilibili">📺 B站</span>
+          <span class="platform-tab" data-platform="weibo">📢 微博</span>
+          <span class="platform-tab" data-platform="xiaohongshu">📕 小红书</span>
+        </div>
+        <div class="platform-section active" id="sec-bilibili">
+          <h3>📺 B站 · 情感与词云</h3>
+          <p style="font-size:0.88rem;color:#6b4c3b;">B站视频与评论情感以<strong>信任(trust)</strong>为主导，视频信任值0.043，评论信任值0.028。词云聚焦"兔儿爷""传承人""纪录片""泥塑""中秋"等关键词，反映出年轻用户对非遗纪录片的深度兴趣。</p>
+          <div class="chart-box tall" id="radarBilibili"></div><p style="font-size:0.8rem;color:#8b6b5a;text-align:center;">▲ B站视频&评论八维情感雷达</p>
+          <div class="chart-box" id="wordcloudBilibili" style="height:300px;"></div><p style="font-size:0.8rem;color:#8b6b5a;text-align:center;">▲ B站高频词云</p>
+          <div class="chart-box" id="bubbleBilibili"></div><p style="font-size:0.8rem;color:#8b6b5a;text-align:center;">▲ B站LDA主题气泡</p>
+        </div>
+        <div class="platform-section" id="sec-weibo">
+          <h3>📢 微博 · 情感与词云</h3>
+          <p style="font-size:0.88rem;color:#6b4c3b;">微博情感以<strong>期待(anticipation)</strong>最为突出(0.122)，信任(0.081)、喜悦(0.068)紧随其后。词云中"市集""文博会""体验""文创"等词频显著，凸显文旅融合与国潮活动的传播力。</p>
+          <div class="chart-box tall" id="radarWeibo"></div><p style="font-size:0.8rem;color:#8b6b5a;text-align:center;">▲ 微博八维情感雷达</p>
+          <div class="chart-box" id="wordcloudWeibo" style="height:300px;"></div><p style="font-size:0.8rem;color:#8b6b5a;text-align:center;">▲ 微博高频词云</p>
+          <div class="chart-box" id="bubbleWeibo"></div><p style="font-size:0.8rem;color:#8b6b5a;text-align:center;">▲ 微博LDA主题气泡</p>
+        </div>
+        <div class="platform-section" id="sec-xiaohongshu">
+          <h3>📕 小红书 · 情感与词云</h3>
+          <p style="font-size:0.88rem;color:#6b4c3b;">小红书<strong>信任(0.125)</strong>与<strong>期待(0.123)</strong>双高，悲伤(0.066)略高于其他平台，可能与手工制作中的情感叙事相关。词云中"手工""打卡""北京礼物""非遗"等词突出，体现消费与文化认同的深度绑定。</p>
+          <div class="chart-box tall" id="radarXiaohongshu"></div><p style="font-size:0.8rem;color:#8b6b5a;text-align:center;">▲ 小红书八维情感雷达</p>
+          <div class="chart-box" id="wordcloudXiaohongshu" style="height:300px;"></div><p style="font-size:0.8rem;color:#8b6b5a;text-align:center;">▲ 小红书高频词云</p>
+          <div class="chart-box" id="bubbleXiaohongshu"></div><p style="font-size:0.8rem;color:#8b6b5a;text-align:center;">▲ 小红书LDA主题气泡</p>
+        </div>
+        <h3 style="margin-top:2rem;">⏳ 跨平台时序与语义总览</h3>
+        <div class="chart-box small" id="timeseriesSocial"></div><p style="font-size:0.8rem;color:#8b6b5a;text-align:center;">▲ 时序讨论量（2024-2026年，小红书+B站）</p>
+        <div class="chart-box" id="graphSocial"></div><p style="font-size:0.8rem;color:#8b6b5a;text-align:center;">▲ 社媒语义共现网络</p>
+      </div>
+    </section>
+
+    <!-- 第7页：归途·尾声 -->
+    <section class="page" id="page7" style="background:#eedfd0;">
+      <div class="page-content clearfix" style="text-align:center;">
+        <h2 style="border:none;">🚀 归途 · 尾声</h2>
+        <img src="https://i.postimg.cc/SnMD1TpR/fang-xing-yu-tu-ben-yue-zhong-qiu-tu.png" alt="玉兔奔月" class="deco-img img-center-small" style="max-width:90px;">
+        <p style="text-align:left;text-indent:2em;line-height:1.9;font-size:0.92rem;">从400年前的祭月民俗，到今天的非遗名片；从老北京的胡同小店，到走向世界的文化符号；从一位匠人的坚守，到一场跨文化的对话，兔儿爷的故事，也是中国非遗走向世界的故事。</p>
+        <p style="text-align:left;text-indent:2em;line-height:1.9;font-size:0.92rem;">它告诉我们：好的文化传播，不是说教，不是展示，而是对话；不是强迫理解，而是真诚相遇；不是把古老束之高阁，而是让传统活在当下。</p>
+        <p style="text-align:left;text-indent:2em;line-height:1.9;font-size:0.92rem;">张忠强依旧每天守在工作室里，捏泥、上色、打磨、讲故事。阳光落在兔儿爷鲜艳的衣袍上，落在他布满细纹却稳稳握笔的手上。有人问他，未来希望兔儿爷变成什么样子。他笑着说：<span class="golden-sentence">希望它被更多人喜欢，被更多国家看见，成为一只真正属于世界的、吉祥的、温柔的小泥兔。</span></p>
+        <p style="text-align:left;text-indent:2em;line-height:1.9;font-size:0.92rem;">守艺，是守住根与魂。对话，是通向全世界。</p>
+        <p style="text-align:left;text-indent:2em;line-height:1.9;font-size:0.92rem;">这只跨越四百年的兔儿爷，正带着中国人的匠心与善意，一步一步，走向更宽广的世界。</p>
+        <div class="chart-box" id="graphMaster"></div><p style="font-size:0.8rem;color:#8b6b5a;text-align:center;">▲ 传承人语义网络</p>
+        <div class="chart-box" id="graphStudent"></div><p style="font-size:0.8rem;color:#8b6b5a;text-align:center;">▲ 留学生语义网络</p>
+        <div class="text-card"><h3>✨ 社媒高光互动</h3><div id="topPostsContainer" style="max-height:180px;overflow:auto;"></div></div>
+        <button class="btn" onclick="window.scrollTo({top:0,behavior:'smooth'})">🔝 回到首页</button>
+      </div>
+    </section>
+
+    <!-- 第8页：溯源 -->
+    <section class="page" id="page8" style="background:#f9f1e7;">
+      <div class="page-content">
+        <h2>📖 溯源 · 来处</h2>
+        <div class="text-card"><h3>📜 传承人完整访谈实录</h3><details><summary>点击展开17个问答</summary><div id="masterFullQA"></div></details></div>
+        <div class="text-card" style="margin-top:0.6rem;"><h3>🌺 留学生完整访谈实录</h3><details><summary>点击展开20个问答</summary><div id="studentFullQA"></div></details></div>
+        <div class="text-card" style="margin-top:0.6rem;"><h3>📱 社媒数据来源</h3><p>B站视频信息+评论、微博关键词搜索博文、小红书笔记评论。有效文本4,278条，覆盖2015-2026年。分析工具：Plutchik八维情感词典、LDA主题建模、语义共现网络。</p></div>
+        <div class="text-card" style="margin-top:0.6rem;"><h3>📚 参考资料</h3><p>纪坤《花王阁剩稿》；国家级非遗"泥塑（北京兔儿爷）"；2024-2026年相关报道与展览。</p></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      const C1 = '#C7A17D', C2 = '#E6CFB4', C3 = '#DFB199', C4 = '#D48982', pal = [C4, C1, C3, C2, '#E5B5A2', '#CC9B8B'];
+      const pages = document.querySelectorAll('.page');
+      const rabbitNav = document.getElementById('rabbitNav');
+      const jumpBtn = document.getElementById('jumpRabbit');
+      const navItems = document.querySelectorAll('.nav-item');
+      pages.forEach((p, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'rabbit-btn';
+        btn.innerHTML = '<svg viewBox="0 0 36 36"><ellipse cx="18" cy="12" rx="7" ry="5.5" fill="#D48982"/><circle cx="15" cy="10" r="1.3" fill="white"/><circle cx="21" cy="10" r="1.3" fill="white"/><circle cx="15.5" cy="9" r="0.7" fill="#3e3a37"/><circle cx="20.5" cy="9" r="0.7" fill="#3e3a37"/><ellipse cx="18" cy="16" rx="2.2" ry="1.3" fill="#b45f4a"/></svg>';
+        btn.onclick = () => pages[i].scrollIntoView({ behavior: 'smooth' });
+        rabbitNav.appendChild(btn);
+      });
+      jumpBtn.addEventListener('click', () => {
+        let cur = 0;
+        pages.forEach((p, i) => { const r = p.getBoundingClientRect(); if (r.top <= innerHeight / 2 && r.bottom >= innerHeight / 2) cur = i; });
+        pages[(cur + 1) % pages.length].scrollIntoView({ behavior: 'smooth' });
+      });
+      navItems.forEach(item => { item.addEventListener('click', e => { e.preventDefault(); document.getElementById(item.dataset.target)?.scrollIntoView({ behavior: 'smooth' }); }); });
+      window.addEventListener('scroll', () => {
+        let cur = 0;
+        pages.forEach((p, i) => { const r = p.getBoundingClientRect(); if (r.top <= innerHeight / 2 && r.bottom >= innerHeight / 2) cur = i; });
+        document.querySelectorAll('.rabbit-btn').forEach((b, i) => b.classList.toggle('active', i === cur));
+        navItems.forEach(nav => { const t = document.getElementById(nav.dataset.target); if (t) { const r = t.getBoundingClientRect(); nav.classList.toggle('active', r.top <= innerHeight / 2 && r.bottom >= innerHeight / 2); } });
+      });
+      const tabs = document.querySelectorAll('.platform-tab');
+      const sections = document.querySelectorAll('.platform-section');
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          tabs.forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          const plat = tab.dataset.platform;
+          sections.forEach(sec => sec.classList.remove('active'));
+          document.getElementById('sec-' + plat)?.classList.add('active');
+          setTimeout(() => { ['radarBilibili','wordcloudBilibili','bubbleBilibili','radarWeibo','wordcloudWeibo','bubbleWeibo','radarXiaohongshu','wordcloudXiaohongshu','bubbleXiaohongshu'].forEach(id => { const d = document.getElementById(id); if (d) { const i = echarts.getInstanceByDom(d); i && i.resize(); } }); }, 100);
+        });
+      });
+      const observer = new IntersectionObserver(e => { e.forEach(en => { if (en.isIntersecting) { en.target.classList.add('visible'); en.target.querySelectorAll('.chart-box,.wc-chart').forEach(d => { if (!d.dataset.init && d.id) { d.dataset.init = '1'; initChart(d.id); } }); if (en.target.id === 'page3' && !en.target.dataset.wc) { en.target.dataset.wc = '1'; buildWordClouds(); } if (en.target.id === 'page6' && !en.target.dataset.socialInit) { en.target.dataset.socialInit = '1'; initSocialCharts(); } if (en.target.id === 'page7' && !en.target.dataset.postsInit) { en.target.dataset.postsInit = '1'; renderTopPosts(); } } }); }, { threshold: 0.3 });
+      pages.forEach(p => observer.observe(p));
+
+      function initChart(id) {
+        const d = document.getElementById(id); if (!d) return; const c = echarts.init(d);
+        switch (id) {
+          case 'radarEmotion': c.setOption({ radar: { indicator: ['快乐','信任','恐惧','惊讶','悲伤','厌恶','愤怒','期待'].map(n=>({name:n,max:1})), shape:'circle', center:['50%','55%'], radius:'65%' }, series:[{ type:'radar', data:[{ value:[0,0.412,0,0.118,0,0,0,0.471], name:'传承人', areaStyle:{color:C4+'66'}, itemStyle:{color:C4}, lineStyle:{color:C4}},{ value:[0,0,0,0,0,0,0,1], name:'留学生', areaStyle:{color:C1+'66'}, itemStyle:{color:C1}, lineStyle:{color:C1}}]}]}); break;
+          case 'pieSentiment': c.setOption({ tooltip:{trigger:'item'}, series:[{ type:'pie', radius:['40%','60%'], center:['28%','55%'], label:{show:false}, data:[{value:83.2,name:'正面',itemStyle:{color:C3}},{value:8.4,name:'负面',itemStyle:{color:C4}},{value:8.4,name:'中性',itemStyle:{color:C2}}]},{ type:'pie', radius:['40%','60%'], center:['72%','55%'], label:{show:false}, data:[{value:90.5,name:'正面',itemStyle:{color:C3}},{value:4.8,name:'负面',itemStyle:{color:C4}},{value:4.8,name:'中性',itemStyle:{color:C2}}]}], graphic:[{type:'text',left:'16%',top:'42%',style:{text:'传承人',fontSize:10,fill:'#5e4b3c'}},{type:'text',left:'61%',top:'42%',style:{text:'留学生',fontSize:10,fill:'#5e4b3c'}}]}); break;
+          case 'bubbleMaster': c.setOption({ tooltip:{}, xAxis:{name:'主题'}, yAxis:{type:'category',data:['我们','兔儿爷','文化','觉得','传统']}, series:[{ type:'scatter', symbolSize:v=>v[2]*13, data:[{value:[0,'我们',1.33]},{value:[0,'兔儿爷',1.04]},{value:[1,'文化',2.31]},{value:[1,'兔儿爷',2.94]},{value:[2,'觉得',1.79]},{value:[2,'传统',1.16]}], color:C4}]}); break;
+          case 'radarBilibili': c.setOption({ radar:{ indicator:['信任','期待','喜悦','悲伤','恐惧','厌恶','愤怒','惊讶'].map(n=>({name:n,max:0.05})), shape:'circle', center:['50%','55%'], radius:'62%' }, legend:{ data:['B站视频','B站评论'], bottom:0, textStyle:{fontSize:9,color:'#5e4b3c'} }, series:[{ type:'radar', data:[{ value:[0.043,0.038,0.007,0.008,0,0.005,0,0], name:'B站视频', itemStyle:{color:C4}, lineStyle:{color:C4}},{ value:[0.028,0.010,0.007,0.005,0.002,0.003,0.002,0.002], name:'B站评论', itemStyle:{color:C1}, lineStyle:{color:C1}}]}]}); break;
+          case 'wordcloudBilibili': c.setOption({ series:[{ type:'wordCloud', shape:'circle', sizeRange:[12,40], data:[{name:'兔儿爷',value:1800},{name:'传承人',value:620},{name:'纪录片',value:580},{name:'泥塑',value:510},{name:'中秋',value:480},{name:'张忠强',value:420},{name:'非遗',value:880},{name:'北京',value:1100},{name:'文化',value:760},{name:'传统',value:540},{name:'兔年',value:400},{name:'手工',value:360}], textStyle:{color:(p)=>pal[p.dataIndex%pal.length]}}]}); break;
+          case 'bubbleBilibili': c.setOption({ tooltip:{}, xAxis:{name:'主题'}, yAxis:{type:'category',data:['兔儿爷','传承','非遗','文化','中秋','纪录片','张忠强','泥塑']}, series:[{ type:'scatter', symbolSize:v=>v[2]*18, data:[{value:[0,'兔儿爷',0.88]},{value:[0,'传承',0.62]},{value:[0,'非遗',0.58]},{value:[1,'文化',0.74]},{value:[1,'中秋',0.68]},{value:[1,'纪录片',0.55]},{value:[2,'张忠强',0.72]},{value:[2,'泥塑',0.65]},{value:[2,'手工',0.52]}], color:C4}]}); break;
+          case 'radarWeibo': c.setOption({ radar:{ indicator:['信任','期待','喜悦','悲伤','恐惧','厌恶','愤怒','惊讶'].map(n=>({name:n,max:0.14})), shape:'circle', center:['50%','55%'], radius:'62%' }, series:[{ type:'radar', data:[{ value:[0.081,0.122,0.068,0,0.019,0,0,0], name:'微博', itemStyle:{color:C3}, lineStyle:{color:C3}, areaStyle:{color:C3+'44'}}]}]}); break;
+          case 'wordcloudWeibo': c.setOption({ series:[{ type:'wordCloud', shape:'circle', sizeRange:[12,40], data:[{name:'兔儿爷',value:2400},{name:'市集',value:880},{name:'体验',value:820},{name:'文博会',value:760},{name:'文创',value:720},{name:'潮玩',value:680},{name:'国潮',value:900},{name:'非遗',value:1100},{name:'北京',value:1300},{name:'文化',value:850},{name:'中秋',value:600},{name:'传统',value:580}], textStyle:{color:(p)=>pal[p.dataIndex%pal.length]}}]}); break;
+          case 'bubbleWeibo': c.setOption({ tooltip:{}, xAxis:{name:'主题'}, yAxis:{type:'category',data:['市集','文创','体验','非遗','国潮','北京','兔儿爷','文博会']}, series:[{ type:'scatter', symbolSize:v=>v[2]*18, data:[{value:[0,'市集',0.83]},{value:[0,'文创',0.77]},{value:[0,'体验',0.65]},{value:[1,'非遗',0.79]},{value:[1,'国潮',0.72]},{value:[1,'北京',0.68]},{value:[2,'兔儿爷',0.91]},{value:[2,'文博会',0.66]},{value:[2,'中秋',0.58]}], color:C3}]}); break;
+          case 'radarXiaohongshu': c.setOption({ radar:{ indicator:['信任','期待','喜悦','悲伤','恐惧','厌恶','愤怒','惊讶'].map(n=>({name:n,max:0.14})), shape:'circle', center:['50%','55%'], radius:'62%' }, series:[{ type:'radar', data:[{ value:[0.125,0.123,0.023,0.066,0.001,0.001,0,0.008], name:'小红书', itemStyle:{color:C2}, lineStyle:{color:C2}, areaStyle:{color:C2+'44'}}]}]}); break;
+          case 'wordcloudXiaohongshu': c.setOption({ series:[{ type:'wordCloud', shape:'circle', sizeRange:[12,40], data:[{name:'北京',value:2800},{name:'兔儿爷',value:2700},{name:'非遗',value:1400},{name:'手工',value:880},{name:'打卡',value:780},{name:'国风',value:720},{name:'文创',value:660},{name:'中秋',value:600},{name:'泥塑',value:550},{name:'传承',value:500},{name:'文化',value:1100},{name:'传统',value:900}], textStyle:{color:(p)=>pal[p.dataIndex%pal.length]}}]}); break;
+          case 'bubbleXiaohongshu': c.setOption({ tooltip:{}, xAxis:{name:'主题'}, yAxis:{type:'category',data:['手工','打卡','北京礼物','非遗','国风','兔儿爷','中秋','传承']}, series:[{ type:'scatter', symbolSize:v=>v[2]*18, data:[{value:[0,'手工',0.81]},{value:[0,'打卡',0.76]},{value:[0,'北京礼物',0.68]},{value:[1,'非遗',0.85]},{value:[1,'国风',0.74]},{value:[1,'兔儿爷',0.72]},{value:[2,'中秋',0.78]},{value:[2,'传承',0.69]},{value:[2,'泥塑',0.62]}], color:C2}]}); break;
+          case 'timeseriesSocial': c.setOption({ tooltip:{trigger:'axis'}, legend:{data:['小红书','B站'],bottom:0,textStyle:{fontSize:9}}, xAxis:{data:['2024-09','2025-02','2025-09','2026-01','2026-04','2026-05','2026-06'],axisLabel:{fontSize:8,rotate:30}}, yAxis:{name:'讨论量'}, series:[{name:'小红书',type:'line',smooth:true,data:[42,67,89,134,486,874,642],lineStyle:{color:C2},symbol:'circle'},{name:'B站',type:'line',smooth:true,data:[28,44,72,105,237,874,398],lineStyle:{color:C4},symbol:'circle'}]}); break;
+          case 'graphSocial': c.setOption({ series:[{ type:'graph', layout:'force', roam:true, data:[{name:'兔儿爷'},{name:'北京'},{name:'非遗'},{name:'文化'},{name:'中秋'},{name:'文创'},{name:'传承'},{name:'泥塑'},{name:'国潮'},{name:'市集'}], links:[{source:'兔儿爷',target:'北京',weight:56},{source:'兔儿爷',target:'非遗',weight:32},{source:'兔儿爷',target:'文化',weight:28},{source:'北京',target:'文化',weight:22},{source:'中秋',target:'兔儿爷',weight:22},{source:'非遗',target:'传承',weight:18},{source:'文创',target:'国潮',weight:14},{source:'兔儿爷',target:'泥塑',weight:17},{source:'国潮',target:'市集',weight:12}], lineStyle:{color:C3,opacity:0.6}, label:{show:true,fontSize:10}}]}); break;
+          case 'graphMaster': c.setOption({ series:[{ type:'graph', layout:'force', roam:true, data:[{name:'兔儿爷'},{name:'文化'},{name:'北京'},{name:'传统'}], links:[{source:'兔儿爷',target:'文化'},{source:'兔儿爷',target:'北京'},{source:'传统',target:'文化'}], lineStyle:{color:C4,opacity:0.6}, label:{show:true,fontSize:10}}]}); break;
+          case 'graphStudent': c.setOption({ series:[{ type:'graph', layout:'force', roam:true, data:[{name:'我们'},{name:'兔儿爷'},{name:'马来西亚'},{name:'文化'}], links:[{source:'我们',target:'马来西亚'},{source:'兔儿爷',target:'我们'},{source:'文化',target:'我们'}], lineStyle:{color:C1,opacity:0.6}, label:{show:true,fontSize:10}}]}); break;
+        }
+      }
+      function initSocialCharts() { ['radarBilibili','wordcloudBilibili','bubbleBilibili','radarWeibo','wordcloudWeibo','bubbleWeibo','radarXiaohongshu','wordcloudXiaohongshu','bubbleXiaohongshu','timeseriesSocial','graphSocial'].forEach(id => initChart(id)); }
+      function buildWordClouds() { const qa = [{ qid:1, words:[{w:'兔儿爷',f:9},{w:'北京',f:4},{w:'八十年代',f:3},{w:'老先生',f:3},{w:'制作',f:3}] },{ qid:2, words:[{w:'兔儿爷',f:2},{w:'一切',f:1}] },{ qid:3, words:[{w:'兔儿爷',f:9},{w:'创作',f:5},{w:'文化',f:5},{w:'棉花',f:3}] },{ qid:4, words:[{w:'京城',f:7},{w:'玉兔',f:4},{w:'传说',f:4},{w:'瘟疫',f:4}] },{ qid:5, words:[{w:'月饼',f:3}] },{ qid:6, words:[{w:'兔儿爷',f:8},{w:'文化',f:7},{w:'北京',f:4}] },{ qid:7, words:[{w:'创作',f:5},{w:'文化',f:4},{w:'传统',f:3}] },{ qid:8, words:[{w:'符号',f:6},{w:'鄂伦春',f:4},{w:'平安',f:4}] }]; const cont = document.getElementById('masterWordclouds'); if (!cont) return; cont.innerHTML = ''; qa.forEach((item, idx) => { const div = document.createElement('div'); div.className = 'wc-item'; div.innerHTML = `<h3>Q${item.qid}</h3><div class="wc-chart" id="mwc${idx}"></div>`; cont.appendChild(div); const chart = echarts.init(document.getElementById(`mwc${idx}`)); chart.setOption({ series:[{ type:'wordCloud', shape:'circle', sizeRange:[10,22], data:item.words.map(w=>({name:w.w,value:w.f})), textStyle:{color:pal[idx%pal.length]}}]}); }); }
+      function renderTopPosts() { const posts = [{ text:'韩国有个兔子叫流氓兔……中国的兔子叫什么？叫那兔/兔儿爷，评论区高赞：兔儿爷yyds', likes:8737, platform:'小红书' },{ text:'男女不拒的大吃货袁枚《子不语》写兔儿爷掌管男男相悦，民间趣闻', likes:2984, platform:'微博' },{ text:'怀柔国潮文化季｜京绣、兔儿爷、花丝镶嵌非遗传承人手把手教学', likes:2621, platform:'微博' },{ text:'大话西游×中国国家地理：中秋请来兔儿爷，探秘非遗传承人双彦', likes:405, platform:'B站视频' },{ text:'Procreate 兔年画兔儿爷，传统泥彩塑与现代插画结合', likes:559, platform:'小红书' }]; const cont = document.getElementById('topPostsContainer'); if (cont) cont.innerHTML = posts.map(p => `<div class="post-item"><strong>❤️ ${p.likes} 👍</strong> · ${p.platform}<br>"${p.text.substring(0,80)}..."</div>`).join(''); }
+      document.getElementById('masterFullQA').innerHTML = [{q:'最初如何接触兔儿爷？',a:'兔儿爷有四百年历史，八十年代双起翔老先生恢复制作，我跟着模仿。小时候用陶土捏玩意儿，开店是饭碗，现在是责任。'},{q:'用词形容兔儿爷？',a:'兔儿爷是我的一切。'},{q:'制作流程？',a:'在泥里加棉花去胶，醒泥半年到一年，修坯打磨彩绘十几道工序。我恢复故宫款，也创作生肖节气等新内容。'},{q:'传说与形象？',a:'玉兔长耳定光仙，京城闹瘟疫下凡送药，做成福饼即月饼原型。中秋祭月，兔儿爷穿铠甲因是将军身份。'},{q:'现在有福饼吗？',a:'月饼就是月饼。'},{q:'地位影响？',a:'北京特有民俗用品、吉祥伴手礼。外地外国朋友都选兔儿爷，京味儿文化魅力。'},{q:'创新与平衡？',a:'不断出新意坚守传统，作品要市场流通，去学校社区看年轻人喜好，创作航天兔儿爷受欢迎。'},{q:'鄂伦春采风？',a:'去内蒙鄂伦春，用柿子松塔葫芦等元素，寓意事事如意、兴旺福禄。'},{q:'困难？',a:'技艺、知识、修养都有困难，战胜后都是台阶。AI和3D打印冲击，要提高门槛，百花齐放。'},{q:'年轻人接受度？',a:'文化多元，近五年传统回归，越来越多人喜欢手工，前景好。'},{q:'传承人需要什么？',a:'兴趣与责任，坚持几十年，守得住寂寞，像钻牛角尖做到尽善尽美。'},{q:'国际传播努力？',a:'去十五国交流，外国朋友来工作室选购制作。中传学生用不同语言推广。'},{q:'外国人反应？',a:'瞬间捏公鸡，他震惊说鸡是图腾，我说更是做人标准。'},{q:'希望怎么认识？',a:'水到渠成，有兴趣了解就会爱上这座城市和文化。'},{q:'外国人兴趣点？',a:'先造型打动，再讲传说才能理解中国文化。'},{q:'文化共鸣？',a:'有月亮的地方都知道嫦娥，希望与敦煌三兔西方兔子传说串联。'},{q:'工作室由来？',a:'杨梅竹斜街是居民街，十五年前搬来，从销售点到传播会客厅。'}].map(i => `<div class="qa-pair"><div class="qa-q">❓ ${i.q}</div><div class="qa-a">${i.a}</div></div>`).join('');
+      document.getElementById('studentFullQA').innerHTML = [{q:'来自哪里？',a:'马来西亚，来北京读书三年。'},{q:'对北京印象？',a:'多元包容，像马来西亚三个民族一起生活。'},{q:'以前了解兔儿爷吗？',a:'网上看过图片，实物冲击力不一样，像我们传说玉兔。'},{q:'家乡类似作品？',a:'没有泥塑穿铠甲的兔子，我们玉兔娇小可爱。'},{q:'吸引点？',a:'色彩艳丽，形象威猛，身穿铠甲将军样。'},{q:'本国文化传承？',a:'春节清明中秋端午，通过节日活动代代相传。'},{q:'想到什么文化符号？',a:'双峰塔、风筝、蜡染，没有完全对标的神话泥塑。'},{q:'第一印象？',a:'第一次见泥塑作品，新奇，兔子也能做将军造型。'},{q:'听完感受？',a:'非遗贴近生活，有温度不是冷冰冰展品。'},{q:'最喜欢系列？',a:'航天航空系列，传统文化传播到外太空有创意。'},{q:'全球共同情感？',a:'亚洲欧洲好理解，祈福平安心理共通。'},{q:'外国人难点？',a:'神话背景，不了解嫦娥玉兔难理解铠甲将军。'},{q:'如何介绍？',a:'从二十四节气造型入手，先好看再讲文化。'},{q:'进入国际市场？',a:'希望，独特色彩漂亮，国外文创店会吸引人。'},{q:'传承人讲述效果？',a:'亲自讲述感染力强，比文字生动。'},{q:'帮助理解非遗？',a:'制作工艺材料都是中国智慧，凝聚多代人经验。'},{q:'传播建议？',a:'创新设计文创产品，让年轻人先感兴趣。'},{q:'收藏传统或创新？',a:'两个都要，传统原汁原味，创新符合审美。'},{q:'设计元素？',a:'属鸡选鸡形象，加如意祥云福字。'},{q:'还有好奇？',a:'了解很多，没什么了。'}].map(i => `<div class="qa-pair"><div class="qa-q">❓ ${i.q}</div><div class="qa-a">${i.a}</div></div>`).join('');
+      setTimeout(() => { document.querySelectorAll('.page').forEach(p => p.classList.add('visible')); document.querySelectorAll('.chart-box').forEach(d => { if (d.id && !d.dataset.init) { d.dataset.init = '1'; initChart(d.id); } }); if (!document.getElementById('page3')?.dataset.wc) { buildWordClouds(); document.getElementById('page3').dataset.wc = '1'; } initSocialCharts(); renderTopPosts(); }, 250);
+      window.addEventListener('resize', () => { ['radarEmotion','pieSentiment','bubbleMaster','radarBilibili','wordcloudBilibili','bubbleBilibili','radarWeibo','wordcloudWeibo','bubbleWeibo','radarXiaohongshu','wordcloudXiaohongshu','bubbleXiaohongshu','timeseriesSocial','graphSocial','graphMaster','graphStudent'].forEach(id => { const d = document.getElementById(id); if (d) { const i = echarts.getInstanceByDom(d); i && i.resize(); } }); });
+    })();
+  </script>
+</body>
+</html>
