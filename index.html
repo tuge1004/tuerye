@@ -538,11 +538,12 @@
             border-radius: 1.2rem;
             padding: 1.2rem 1.5rem;
             border: 1px solid var(--border);
-            max-height: 380px;
+            max-height: 420px;
             overflow-y: auto;
-            line-height: 2.4;
+            line-height: 2.6;
             font-size: 0.95rem;
             scroll-behavior: smooth;
+            position: relative;
         }
         .lyrics-wrap::-webkit-scrollbar {
             width: 4px;
@@ -556,36 +557,385 @@
             border-radius: 4px;
         }
         .lyric-line {
-            padding: 0.1rem 0.6rem;
-            border-radius: 6px;
-            transition: all 0.3s;
-            color: #5e4b3c;
+            padding: 0.15rem 0.8rem;
+            border-radius: 8px;
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            color: #8b7a6e;
             white-space: pre-wrap;
             word-break: break-word;
+            opacity: 0.55;
+            transform: scale(0.97);
         }
         .lyric-line.empty {
-            height: 0.8rem;
+            height: 1rem;
             padding: 0;
+            opacity: 0.2;
         }
         .lyric-line.active {
             background: linear-gradient(135deg, #fff0e6, #fde8dc);
             color: #9b3a2e;
             font-weight: 700;
-            box-shadow: 0 0 0 1px rgba(212, 137, 130, 0.15);
-            transform: scale(1.02);
+            font-size: 1.05rem;
+            box-shadow: 0 2px 12px rgba(212, 137, 130, 0.2);
+            transform: scale(1.03);
+            opacity: 1;
+            letter-spacing: 1px;
         }
-        .lyric-line .line-num {
+        .lyric-line.past {
+            opacity: 0.75;
+            color: #6b5a4e;
+        }
+        .lyric-line .line-time {
             display: inline-block;
-            width: 20px;
-            font-size: 0.6rem;
+            width: 36px;
+            font-size: 0.55rem;
             color: #c4b0a0;
-            margin-right: 0.3rem;
+            margin-right: 0.4rem;
             text-align: right;
             user-select: none;
+            font-variant-numeric: tabular-nums;
+            opacity: 0.6;
         }
-        .lyric-line.active .line-num {
+        .lyric-line.active .line-time {
             color: #d48982;
+            opacity: 1;
+            font-weight: 600;
         }
+        .lyric-line .bilingual-tag {
+            display: inline-block;
+            font-size: 0.55rem;
+            padding: 1px 5px;
+            border-radius: 3px;
+            margin-right: 0.4rem;
+            vertical-align: middle;
+        }
+        .lyric-line .bilingual-tag.zh {
+            background: rgba(212, 137, 130, 0.15);
+            color: #b45f4a;
+        }
+        .lyric-line .bilingual-tag.en {
+            background: rgba(199, 161, 125, 0.15);
+            color: #8b6b5a;
+        }
+        .lyric-line.active .bilingual-tag.zh {
+            background: rgba(212, 137, 130, 0.3);
+            color: #9b3a2e;
+        }
+        .lyric-line.active .bilingual-tag.en {
+            background: rgba(199, 161, 125, 0.3);
+            color: #7b5e4e;
+        }
+
+        /* ===== 音频可视化动画 ===== */
+        .audio-visualizer {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 3px;
+            height: 32px;
+            margin: 0.6rem 0;
+        }
+        .audio-visualizer .bar {
+            width: 4px;
+            background: linear-gradient(to top, #d48982, #DFB199);
+            border-radius: 2px;
+            transition: height 0.15s ease;
+            animation: vizIdle 1.2s ease-in-out infinite;
+        }
+        .audio-visualizer.playing .bar {
+            animation: vizPlay 0.4s ease-in-out infinite alternate;
+        }
+        .audio-visualizer.paused .bar {
+            animation: vizIdle 2s ease-in-out infinite;
+        }
+        @keyframes vizIdle {
+            0%, 100% { height: 6px; opacity: 0.4; }
+            50% { height: 12px; opacity: 0.6; }
+        }
+        @keyframes vizPlay {
+            0% { height: 4px; }
+            100% { height: 28px; }
+        }
+        .audio-visualizer .bar:nth-child(1) { animation-delay: 0s; }
+        .audio-visualizer .bar:nth-child(2) { animation-delay: 0.1s; }
+        .audio-visualizer .bar:nth-child(3) { animation-delay: 0.2s; }
+        .audio-visualizer .bar:nth-child(4) { animation-delay: 0.05s; }
+        .audio-visualizer .bar:nth-child(5) { animation-delay: 0.15s; }
+        .audio-visualizer .bar:nth-child(6) { animation-delay: 0.25s; }
+        .audio-visualizer .bar:nth-child(7) { animation-delay: 0.08s; }
+        .audio-visualizer .bar:nth-child(8) { animation-delay: 0.18s; }
+
+        /* ===== 艺术化引语样式 ===== */
+        .art-quote {
+            position: relative;
+            padding: 1.5rem 2rem;
+            margin: 1.2rem 0;
+            background: linear-gradient(135deg, rgba(255,248,240,0.9) 0%, rgba(254,240,230,0.9) 100%);
+            border-radius: 1rem;
+            border-left: 4px solid #d48982;
+            font-style: italic;
+            color: #5e4b3c;
+            line-height: 1.9;
+            box-shadow: 0 4px 16px rgba(180,120,80,0.1);
+            overflow: hidden;
+        }
+        .art-quote::before {
+            content: '"';
+            position: absolute;
+            top: -0.3rem;
+            left: 0.8rem;
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 3rem;
+            color: rgba(212,137,130,0.25);
+            line-height: 1;
+        }
+        .art-quote .quote-author {
+            display: block;
+            text-align: right;
+            margin-top: 0.6rem;
+            font-size: 0.8rem;
+            color: #b45f4a;
+            font-style: normal;
+        }
+        .art-quote .quote-tag {
+            display: inline-block;
+            font-size: 0.65rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+            background: rgba(212,137,130,0.12);
+            color: #b45f4a;
+            margin-bottom: 0.4rem;
+            font-style: normal;
+        }
+
+        /* ===== 浮动粒子背景 ===== */
+        .particle-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(212,137,130,0.15) 0%, transparent 70%);
+            animation: floatParticle linear infinite;
+        }
+        @keyframes floatParticle {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* ===== 滚动揭示动画 ===== */
+        .reveal-up {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        .reveal-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .reveal-left {
+            opacity: 0;
+            transform: translateX(-40px);
+            transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        .reveal-left.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        .reveal-right {
+            opacity: 0;
+            transform: translateX(40px);
+            transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        .reveal-right.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        .reveal-scale {
+            opacity: 0;
+            transform: scale(0.9);
+            transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        .reveal-scale.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* ===== 打字机效果 ===== */
+        .typewriter {
+            overflow: hidden;
+            border-right: 2px solid #d48982;
+            white-space: nowrap;
+            animation: typing 3s steps(40, end), blink-caret 0.75s step-end infinite;
+        }
+        @keyframes typing {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+        @keyframes blink-caret {
+            from, to { border-color: transparent; }
+            50% { border-color: #d48982; }
+        }
+
+        /* ===== 脉冲光晕 ===== */
+        .pulse-glow {
+            animation: pulseGlow 2s ease-in-out infinite;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(212,137,130,0); }
+            50% { box-shadow: 0 0 20px 4px rgba(212,137,130,0.15); }
+        }
+
+        /* ===== 旋转装饰 ===== */
+        .spin-slow {
+            animation: spinSlow 20s linear infinite;
+        }
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* ===== 悬浮卡片 ===== */
+        .hover-lift {
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        .hover-lift:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 30px rgba(180,120,80,0.15);
+        }
+
+        /* ===== 时间轴组件 ===== */
+        .timeline {
+            position: relative;
+            padding-left: 2rem;
+            margin: 1rem 0;
+        }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0.5rem;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, #d48982, #DFB199, #C7A17D);
+            border-radius: 1px;
+        }
+        .timeline-item {
+            position: relative;
+            padding: 0.6rem 0;
+            padding-left: 1rem;
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -1.35rem;
+            top: 0.9rem;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #d48982;
+            border: 2px solid #fff;
+            box-shadow: 0 0 0 2px #d48982;
+        }
+        .timeline-item .time-label {
+            font-size: 0.75rem;
+            color: #b45f4a;
+            font-weight: 600;
+        }
+        .timeline-item .time-content {
+            font-size: 0.85rem;
+            color: #5e4b3c;
+            line-height: 1.6;
+        }
+
+        /* ===== 互动按钮组 ===== */
+        .action-btns {
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+        .action-btn {
+            padding: 0.4rem 1rem;
+            border-radius: 2rem;
+            border: 1px solid var(--border);
+            background: rgba(255,255,255,0.6);
+            color: #6b4c3b;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'ZCOOL QingKe HuangYou', sans-serif;
+        }
+        .action-btn:hover {
+            background: #d48982;
+            color: #fff;
+            border-color: #d48982;
+            transform: scale(1.05);
+        }
+        .action-btn.active {
+            background: #d48982;
+            color: #fff;
+            border-color: #d48982;
+        }
+
+        /* ===== 图片画廊 ===== */
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 0.6rem;
+            margin: 1rem 0;
+        }
+        .gallery-item {
+            border-radius: 0.6rem;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.4s;
+            position: relative;
+        }
+        .gallery-item img {
+            width: 100%;
+            height: 100px;
+            object-fit: cover;
+            transition: transform 0.4s;
+        }
+        .gallery-item:hover img {
+            transform: scale(1.1);
+        }
+        .gallery-item::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(180,95,74,0);
+            transition: background 0.3s;
+        }
+        .gallery-item:hover::after {
+            background: rgba(180,95,74,0.1);
+        }
+        /* ===== 尾声页标签内容 ===== */
+        .epilogue-tab-content {
+            animation: fadeIn 0.4s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== 页面内容层级 ===== */
+        .page-content {
+            position: relative;
+            z-index: 1;
+        }
+
         @media (max-width:850px) {
             .sidebar {
                 transform: translateX(-100%);
@@ -631,9 +981,26 @@
                 order: 3;
             }
             .lyrics-wrap {
-                max-height: 280px;
+                max-height: 320px;
                 font-size: 0.85rem;
                 padding: 0.8rem 1rem;
+            }
+            .art-quote {
+                padding: 1rem 1.2rem;
+                margin: 0.8rem 0;
+            }
+            .art-quote::before {
+                font-size: 2rem;
+            }
+            .timeline {
+                padding-left: 1.5rem;
+            }
+            .action-btns {
+                gap: 0.4rem;
+            }
+            .action-btn {
+                padding: 0.3rem 0.8rem;
+                font-size: 0.75rem;
             }
         }
         .hamburger {
@@ -672,6 +1039,8 @@
     </style>
 </head>
 <body>
+    <!-- 浮动粒子背景 -->
+    <div class="particle-bg" id="particleBg"></div>
 
     <!-- 移动端汉堡菜单 -->
     <button class="hamburger" id="hamburgerBtn">☰</button>
@@ -727,6 +1096,14 @@
                 <h2 data-i18n="p2_title">🌕 传说 · 根脉</h2>
                 <img src="https://i.postimg.cc/4Y9B2LTs/chang-e.png" alt="嫦娥" class="deco-img img-right" style="max-width:90px;">
                 <p style="font-size:clamp(0.8rem,1.4vw,0.92rem);line-height:1.9;text-indent:2em;" data-i18n="p2_text1">北京兔儿爷是国家级非物质文化遗产，始于明代，盛于清代，是老北京中秋祭月的核心符号。它源于一段温暖的传说：古时京城突发瘟疫，百姓受苦无医，月宫中的玉兔受嫦娥所托，下凡为民祛病消灾。为了行走人间，玉兔化作身披铠甲的将军，走街串巷送药救人，瘟疫散去后，百姓为感念恩德，便用泥塑做成兔首人身的形象，尊称为"兔儿爷"。它亦神、亦人、亦玩具，既是平安的守护神，也是几代北京人的童年记忆。</p>
+
+                <!-- 艺术化引语：传承人谈传说 -->
+                <div class="art-quote reveal-up">
+                    <span class="quote-tag">🎙️ 传承人访谈</span>
+                    <p>玉兔长耳定光仙，京城闹瘟疫下凡送药，做成福饼即月饼原型。中秋祭月，兔儿爷穿铠甲因是将军身份。</p>
+                    <span class="quote-author">—— 张忠强 · 北京泥彩塑第五代传承人</span>
+                </div>
+
                 <p style="font-size:clamp(0.8rem,1.4vw,0.92rem);line-height:1.9;text-indent:2em;" data-i18n="p2_text2">对张忠强而言，兔儿爷早已不是一件简单的手工艺品，而是融入生命的执念。<span class="golden-sentence" data-i18n="p2_quote">"兔儿爷是我的一切。"</span>这句话他说得平静，却字字千钧。</p>
             </div>
         </section>
@@ -737,7 +1114,23 @@
                 <h2 data-i18n="p3_title">✋ 匠心 · 坚守</h2>
                 <img src="https://i.postimg.cc/18qJ7CZ3/zhen-shi-tu-er-ye1.png" alt="兔儿爷实物" class="deco-img img-left" style="max-width:100px;">
                 <p style="font-size:0.92rem;line-height:1.9;text-indent:2em;" data-i18n="p3_text1">他出生于泥塑技艺世家，从小就爱在泥土里摸爬滚打，捏小猫、捏小狗、捏小兔，捏得像模像样，总能引来一群孩子围观。上世纪八十年代，消失了近三十年的兔儿爷技艺，被老艺人双起翔重新恢复。得知消息的张忠强，立刻开始模仿、学习、制作，从此一头扎进兔儿爷的世界。从最初在酒店门口售卖，到开店经营养家糊口，再到如今扛起非遗传承的社会责任，四十多年时光，他从一个爱玩泥的少年，变成了坚守手艺的匠人。他说，<span class="golden-sentence" data-i18n="p3_quote1">早年这是饭碗，如今这是责任，是沉甸甸、不能放下的担子。</span></p>
+
+                <!-- 艺术化引语：传承人谈制作 -->
+                <div class="art-quote reveal-up">
+                    <span class="quote-tag">🎙️ 传承人访谈</span>
+                    <p>在泥里加棉花去胶，醒泥半年到一年，修坯打磨彩绘十几道工序。我恢复故宫款，也创作生肖节气等新内容。</p>
+                    <span class="quote-author">—— 张忠强 · 北京泥彩塑第五代传承人</span>
+                </div>
+
                 <p style="font-size:0.92rem;line-height:1.9;text-indent:2em;" data-i18n="p3_text2">兔儿爷的制作，讲究"三分塑，七分彩"，前后十几道工序，容不得半点敷衍。挖泥、晾晒、泡泥、澄泥、捶打、做坯、制模、翻坯、修坯、打磨、上底色、彩绘、上漆、装盒，每一步都考验耐心与功力。为了让泥坯更结实、不开裂、韧性更强，张忠强在传统工艺上做了改良——在泥里加入新棉花，再把泥"醒"上一个月、半年甚至更久。时间越久，泥性越温和，做出的兔儿爷越坚固耐看。他常说，老手艺不能丢，但老手艺可以变得更适合当下。</p>
+
+                <!-- 艺术化引语：传承人谈困难 -->
+                <div class="art-quote reveal-right">
+                    <span class="quote-tag">💬 访谈摘录</span>
+                    <p>技艺、知识、修养都有困难，战胜后都是台阶。AI和3D打印冲击，要提高门槛，百花齐放。</p>
+                    <span class="quote-author">—— 张忠强 · 谈传承路上的挑战</span>
+                </div>
+
                 <div class="wordcloud-grid" id="masterWordclouds"></div>
                 <p style="font-size:0.8rem;color:#8b6b5a;" data-i18n="p3_wc_label">▲ 传承人高频词云，词语越大频次越高。</p>
             </div>
@@ -749,8 +1142,32 @@
                 <h2 data-i18n="p4_title">🚀 创新 · 活化</h2>
                 <img src="https://i.postimg.cc/ZWdVs7z2/zhen-shi-tu-er-ye2.png" alt="兔儿爷实物" class="deco-img img-right" style="max-width:95px;">
                 <p style="font-size:0.92rem;line-height:1.9;text-indent:2em;" data-i18n="p4_text1">由于历史原因，古代兔儿爷留存下来的实物极少，仅有故宫、白云观及少数藏家有保存。在有限资料里，张忠强一边潜心复原故宫馆藏的经典造型，守住文化的根脉；一边大胆创新，推出北京中轴线系列、二十四节气系列、北京城门系列、航天主题系列，让古老兔儿爷跟上时代。</p>
+
+                <!-- 艺术化引语：传承人谈创新 -->
+                <div class="art-quote reveal-left">
+                    <span class="quote-tag">🎙️ 传承人访谈</span>
+                    <p>不断出新意坚守传统，作品要市场流通，去学校社区看年轻人喜好，创作航天兔儿爷受欢迎。</p>
+                    <span class="quote-author">—— 张忠强 · 谈创新与传统的平衡</span>
+                </div>
+
                 <p style="font-size:0.92rem;line-height:1.9;text-indent:2em;" data-i18n="p4_text2">2026马年，他专程前往内蒙古鄂伦春采风，把当地文化融入创作。鄂伦春的马矮小敦实、耐力极强，他便以此为原型；用柿子蒂寓意"事事如意、四季平安"，松塔象征"人丁兴旺、家业兴旺"，葫芦代表"福禄"，狍角帽象征民族符号与力量，蝴蝶纹样寓意"耄耋长寿"，再配上福字，把一整套吉祥文化完整放进一尊兔儿爷里。他坚信，美术作品要为当下服务，要让老百姓喜欢、愿意买、愿意摆，非遗才能真正"活"起来，而不是锁在博物馆里，变成没有呼吸的标本。</p>
+
+                <!-- 艺术化引语：鄂伦春采风 -->
+                <div class="art-quote reveal-up">
+                    <span class="quote-tag">🌿 采风手记</span>
+                    <p>去内蒙鄂伦春，用柿子松塔葫芦等元素，寓意事事如意、兴旺福禄。</p>
+                    <span class="quote-author">—— 张忠强 · 鄂伦春采风归来</span>
+                </div>
+
                 <p style="font-size:0.92rem;line-height:1.9;text-indent:2em;" data-i18n="p4_text3">这些年，张忠强走进校园、走进社区，一边教孩子们认识兔儿爷，一边观察年轻人喜欢什么造型、什么颜色。他发现，年轻人喜欢新潮、喜欢科技、喜欢有故事的设计，于是便有了"航天兔儿爷"——让兔儿爷穿上宇航服、骑上火箭，飞向太空。这个作品一亮相就大受欢迎，成为年轻人最爱的款式之一。他说：<span class="golden-sentence" data-i18n="p4_quote">"创新不能乱改，根要守住，魂不能丢。但样子可以新，题材可以新，让传统文化走进现代生活，才是最好的传承。"</span></p>
+
+                <!-- 艺术化引语：留学生谈创新 -->
+                <div class="art-quote reveal-right">
+                    <span class="quote-tag">🌏 留学生视角</span>
+                    <p>我特别喜欢这样的创意。原本我以为传统老物件会显得沉闷守旧，没想到能和航天、城市建筑这些现代元素结合在一起。既保留了传统模样和文化内核，又变得时尚有趣。</p>
+                    <span class="quote-author">—— Alex · 美国留学生</span>
+                </div>
+
                 <div class="chart-box" id="bubbleMaster"></div>
                 <p style="font-size:0.8rem;color:#8b6b5a;text-align:center;" data-i18n="p4_chart_label">▲ 传承人LDA主题气泡图</p>
             </div>
@@ -762,16 +1179,48 @@
                 <h2 data-i18n="p5_title">🌍 对话 · 世界</h2>
                 <img src="https://i.postimg.cc/mPH8pXG2/chang-e-yu-tu.png" alt="嫦娥玉兔" class="deco-img img-right" style="max-width:85px;">
                 <p style="font-size:0.92rem;line-height:1.9;text-indent:2em;" data-i18n="p5_text1">如今，他的工作室早已不只是制作与售卖的地方，而是真正的"国际会客厅"。张忠强去过十五个国家和地区做文化交流，也接待过数不清的外国访客。每当他拿起一块泥土，现场捏出一只小动物、一只小兔子，外国人总会瞪大双眼，满脸震惊与敬佩。他们最先被兔儿爷的造型吸引：威风凛凛的铠甲、猛虎坐骑、鲜艳浓烈的色彩，视觉冲击力极强。再听他讲玉兔下凡、舍己救人的传说，便慢慢读懂了中国文化里的善良、感恩与守护精神。</p>
+
+                <!-- 艺术化引语：传承人谈国际交流 -->
+                <div class="art-quote reveal-up">
+                    <span class="quote-tag">🌍 国际会客厅</span>
+                    <p>去十五国交流，外国朋友来工作室选购制作。中传学生用不同语言推广。瞬间捏公鸡，他震惊说鸡是图腾，我说更是做人标准。</p>
+                    <span class="quote-author">—— 张忠强 · 谈跨文化对话</span>
+                </div>
+
                 <p style="font-size:0.92rem;line-height:1.9;text-indent:2em;" data-i18n="p5_text2">有人把兔儿爷叫作"兔头人"，有人把它比作西方文化里的守护神，有人联想到自己国家的月亮神话。张忠强说，<span class="golden-sentence" data-i18n="p5_quote1">凡是能看到月亮的地方，就有关于月亮的故事，每一种文化都追求平安、吉祥、幸福，这是全世界共通的情感。</span>他从不强行灌输文化，更不刻意说教，他相信"水到渠成"：当人们喜欢上兔儿爷，自然会想去了解它；了解它，就会爱上它背后的城市与文化。</p>
+
+                <!-- 艺术化引语：传承人谈文化共鸣 -->
+                <div class="art-quote reveal-left">
+                    <span class="quote-tag">🌙 文化共鸣</span>
+                    <p>有月亮的地方都知道嫦娥，希望与敦煌三兔西方兔子传说串联。先造型打动，再讲传说才能理解中国文化。</p>
+                    <span class="quote-author">—— 张忠强 · 谈文化传播之道</span>
+                </div>
+
                 <div class="chart-box" id="radarEmotion"></div>
                 <p style="font-size:0.8rem;color:#8b6b5a;text-align:center;" data-i18n="p5_chart1_label">▲ 八维情感雷达图：传承人 vs 留学生</p>
                 <p style="font-size:0.92rem;line-height:1.9;text-indent:2em;" data-i18n="p5_text3">来自马来西亚的留学生梁同学，在北京已经读书三年。来中国之前，她只在网上看过兔儿爷的图片，可真正站在工作室里，看见满屋子色彩鲜艳、造型威武的兔儿爷时，还是被强烈震撼。</p>
                 <p style="font-size:0.92rem;line-height:1.9;text-indent:2em;" data-i18n="p5_text4">"我们马来西亚也有嫦娥和玉兔的传说，但我们的玉兔是娇小可爱、乖乖待在嫦娥身边的样子。<span class="golden-sentence" data-i18n="p5_quote2">我从来没想过，兔子可以是将军，可以穿铠甲、骑老虎，这么威风。</span>"</p>
+
+                <!-- 艺术化引语：马来西亚留学生 -->
+                <div class="art-quote reveal-right">
+                    <span class="quote-tag">🌺 留学生心声</span>
+                    <p>非遗贴近生活，有温度不是冷冰冰展品。航天航空系列最有创意，传统文化传播到外太空。亲自讲述感染力强，比文字生动。</p>
+                    <span class="quote-author">—— 梁同学 · 马来西亚留学生</span>
+                </div>
+
                 <p style="font-size:0.92rem;line-height:1.9;text-indent:2em;" data-i18n="p5_text5">她一边看，一边惊叹。听完张忠强讲制作工艺——往泥里加棉花、醒泥几个月、一笔一画手工彩绘，她忽然意识到：<span class="golden-sentence" data-i18n="p5_quote3">非遗并不是高高在上、隔着玻璃柜的展品，而是有温度、有故事、有人情味的活文化。</span></p>
                 <p style="font-size:0.92rem;line-height:1.9;text-indent:2em;" data-i18n="p5_text6">"它离我们很近，就在生活里。"</p>
                 <div class="chart-box small" id="pieSentiment"></div>
                 <p style="font-size:0.8rem;color:#8b6b5a;text-align:center;" data-i18n="p5_chart2_label">▲ 正负情感占比（左传承人·右留学生）</p>
                 <p style="font-size:0.92rem;line-height:1.9;text-indent:2em;" data-i18n="p5_text7">来自美国的留学生Alex，同样被兔儿爷深深吸引。<span class="golden-sentence" data-i18n="p5_quote4">"我从来没想过，兔子可以是将军"</span>——她与梁同学发出了同样的惊叹。Alex说，<span class="golden-sentence" data-i18n="p5_quote5">"两者差别真的很大"</span>，美国动画里的兔子诙谐夸张，只为制造笑点，而兔儿爷姿态庄重，每一处花纹都承载着祈福的寓意，背后是延续数百年的民俗历史。她尤其喜欢航天主题的创新设计，认为<span class="golden-sentence" data-i18n="p5_quote6">"看得见、摸得着的手作远比书本文字直观，能轻松打破语言的壁垒"</span>，希望更多美国人能通过兔儿爷认识中国的民俗文化。</p>
+
+                <!-- 艺术化引语：美国留学生 -->
+                <div class="art-quote reveal-up">
+                    <span class="quote-tag">🇺🇸 留学生心声</span>
+                    <p>我会先拿出照片，让大家看看这个与众不同的"兔子将军"，勾起好奇心。接着讲讲玉兔救人的传说，再告诉他们这是中国珍贵的非遗手作，寄托着平安吉祥的美好祝愿。</p>
+                    <span class="quote-author">—— Alex · 美国留学生</span>
+                </div>
+
                 <p style="font-size:0.92rem;line-height:1.9;text-indent:2em;" data-i18n="p5_text8">在她眼里，北京和马来西亚很像，多元、包容，不同文化能在这里和平共处、彼此欣赏。而兔儿爷，正是这种包容文化的最好代表。她最喜欢航天主题兔儿爷，传统手艺遇上现代科技，又有趣又有力量。她说，如果向家乡朋友介绍兔儿爷，她会先从好看的造型入手，先吸引大家的目光，再慢慢讲传说、讲工艺、讲吉祥寓意，让大家一步步走近这只来自中国的"守护神"。</p>
             </div>
         </section>
@@ -833,17 +1282,75 @@
                 <img src="https://i.postimg.cc/SnMD1TpR/fang-xing-yu-tu-ben-yue-zhong-qiu-tu.png" alt="玉兔奔月" class="deco-img img-center-small" style="max-width:90px;">
                 <p style="text-align:left;text-indent:2em;line-height:1.9;font-size:0.92rem;" data-i18n="p7_text1">从400年前的祭月民俗，到今天的非遗名片；从老北京的胡同小店，到走向世界的文化符号；从一位匠人的坚守，到一场跨文化的对话，兔儿爷的故事，也是中国非遗走向世界的故事。</p>
                 <p style="text-align:left;text-indent:2em;line-height:1.9;font-size:0.92rem;" data-i18n="p7_text2">它告诉我们：好的文化传播，不是说教，不是展示，而是对话；不是强迫理解，而是真诚相遇；不是把古老束之高阁，而是让传统活在当下。</p>
+
+                <!-- 艺术化引语：传承人寄语 -->
+                <div class="art-quote reveal-scale" style="text-align:left;">
+                    <span class="quote-tag">🎯 传承人寄语</span>
+                    <p>希望它被更多人喜欢，被更多国家看见，成为一只真正属于世界的、吉祥的、温柔的小泥兔。</p>
+                    <span class="quote-author">—— 张忠强 · 对未来的期许</span>
+                </div>
+
                 <p style="text-align:left;text-indent:2em;line-height:1.9;font-size:0.92rem;" data-i18n="p7_text3">张忠强依旧每天守在工作室里，捏泥、上色、打磨、讲故事。阳光落在兔儿爷鲜艳的衣袍上，落在他布满细纹却稳稳握笔的手上。有人问他，未来希望兔儿爷变成什么样子。他笑着说：<span class="golden-sentence" data-i18n="p7_quote">希望它被更多人喜欢，被更多国家看见，成为一只真正属于世界的、吉祥的、温柔的小泥兔。</span></p>
                 <p style="text-align:left;text-indent:2em;line-height:1.9;font-size:0.92rem;" data-i18n="p7_text4">守艺，是守住根与魂。对话，是通向全世界。</p>
                 <p style="text-align:left;text-indent:2em;line-height:1.9;font-size:0.92rem;" data-i18n="p7_text5">这只跨越四百年的兔儿爷，正带着中国人的匠心与善意，一步一步，走向更宽广的世界。</p>
-                <div class="chart-box" id="graphMaster"></div>
-                <p style="font-size:0.8rem;color:#8b6b5a;text-align:center;" data-i18n="p7_chart1_label">▲ 传承人语义网络</p>
-                <div class="chart-box" id="graphStudent"></div>
-                <p style="font-size:0.8rem;color:#8b6b5a;text-align:center;" data-i18n="p7_chart2_label">▲ 留学生语义网络</p>
-                <div class="text-card">
-                    <h3 data-i18n="p7_posts_title">✨ 社媒高光互动</h3>
-                    <div id="topPostsContainer" style="max-height:180px;overflow:auto;"></div>
+
+                <!-- 互动按钮组 -->
+                <div class="action-btns" style="margin:1.5rem 0;">
+                    <button class="action-btn active" onclick="showEpilogueTab('network')">🔗 语义网络</button>
+                    <button class="action-btn" onclick="showEpilogueTab('timeline')">⏳ 传承时间轴</button>
+                    <button class="action-btn" onclick="showEpilogueTab('social')">📱 社媒回声</button>
                 </div>
+
+                <!-- 语义网络视图 -->
+                <div id="epilogue-network" class="epilogue-tab-content">
+                    <div class="chart-box" id="graphMaster"></div>
+                    <p style="font-size:0.8rem;color:#8b6b5a;text-align:center;" data-i18n="p7_chart1_label">▲ 传承人语义网络</p>
+                    <div class="chart-box" id="graphStudent"></div>
+                    <p style="font-size:0.8rem;color:#8b6b5a;text-align:center;" data-i18n="p7_chart2_label">▲ 留学生语义网络</p>
+                </div>
+
+                <!-- 传承时间轴视图 -->
+                <div id="epilogue-timeline" class="epilogue-tab-content" style="display:none;">
+                    <div class="timeline" style="text-align:left;">
+                        <div class="timeline-item">
+                            <span class="time-label">明代</span>
+                            <div class="time-content">兔儿爷起源于明代，成为北京中秋祭月的核心符号</div>
+                        </div>
+                        <div class="timeline-item">
+                            <span class="time-label">清代</span>
+                            <div class="time-content">兔儿爷制作技艺达到鼎盛，成为老北京民俗的重要组成</div>
+                        </div>
+                        <div class="timeline-item">
+                            <span class="time-label">1980年代</span>
+                            <div class="time-content">老艺人双起翔重新恢复消失近三十年的兔儿爷技艺</div>
+                        </div>
+                        <div class="timeline-item">
+                            <span class="time-label">2000年代</span>
+                            <div class="time-content">张忠强开始系统学习制作，从谋生手艺到文化传承</div>
+                        </div>
+                        <div class="timeline-item">
+                            <span class="time-label">2010年代</span>
+                            <div class="time-content">杨梅竹斜街工作室成为"国际会客厅"，接待各国访客</div>
+                        </div>
+                        <div class="timeline-item">
+                            <span class="time-label">2020年代</span>
+                            <div class="time-content">推出航天主题等创新系列，走向十五个国家和地区</div>
+                        </div>
+                        <div class="timeline-item">
+                            <span class="time-label">2026年</span>
+                            <div class="time-content">前往鄂伦春采风，将民族文化融入兔儿爷创作</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 社媒回声视图 -->
+                <div id="epilogue-social" class="epilogue-tab-content" style="display:none;">
+                    <div class="text-card">
+                        <h3 data-i18n="p7_posts_title">✨ 社媒高光互动</h3>
+                        <div id="topPostsContainer" style="max-height:180px;overflow:auto;"></div>
+                    </div>
+                </div>
+
                 <button class="btn" onclick="window.scrollTo({top:0,behavior:'smooth'})" data-i18n="p7_btn">🔝 回到首页</button>
             </div>
         </section>
@@ -855,10 +1362,23 @@
                 <p style="text-align:center;color:#6b4c3b;font-size:0.9rem;margin-bottom:0.8rem;" data-i18n="p8_sub">《Nice 兔 Meet you》—— 一首写给兔儿爷的歌</p>
 
                 <!-- 音频播放器 -->
-                <div class="audio-wrap">
+                <div class="audio-wrap pulse-glow">
                     <div class="song-title" data-i18n="p8_song_title">🎶  Nice 兔 Meet you</div>
                     <div class="song-sub" data-i18n="p8_song_artist">词曲 / 演唱 · 佚名</div>
                     <audio id="songAudio" src="nice 兔 meet you.mp3" preload="metadata"></audio>
+
+                    <!-- 音频可视化 -->
+                    <div class="audio-visualizer paused" id="audioVisualizer">
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                    </div>
+
                     <div class="player-controls">
                         <button class="play-btn" id="playBtn" aria-label="播放/暂停">▶</button>
                         <div class="progress-area">
@@ -1945,69 +2465,80 @@
             const statusEl = document.getElementById('audioStatus');
             const lyricsContainer = document.getElementById('lyricsContainer');
 
-            // 歌词数据（保留空行用于分段）
-            const lyricLines = [
-                '杨梅竹斜街的月光，照了四百年那么长',
-                '你披着铠甲骑着虎，颜色比晚霞还明亮',
-                '传说玉兔下凡送药汤，一碗捣碎了慌张',
-                '一笔描金线，在时光中央',
-                '',
-                'Nice 兔 meet you, my little clay friend',
-                'From Beijing hutong to the world\'s open hands',
-                'Nice 兔 meet you, the story never ends',
-                'Gentleness speaks what every heart understands',
-                '',
-                'Nice 兔 meet you, nice to meet you',
-                '月亮升起来了，the moon is shining too',
-                'Every clay piece makes a wish come true',
-                'Nice 兔 meet you, 世界因为兔而温柔'
+            // 歌词数据（带精确时间戳，单位：秒）
+            const lyricsData = [
+                { time: 0, text: '', isEmpty: true },
+                { time: 35, text: '杨梅竹斜街的月光，照了四百年那么长', tag: 'zh' },
+                { time: 43, text: '你披着铠甲骑着虎，颜色比晚霞还明亮', tag: 'zh' },
+                { time: 50, text: '传说玉兔下凡送药汤，一碗捣碎了慌张', tag: 'zh' },
+                { time: 58, text: '一笔描金线，在时光中央', tag: 'zh' },
+                { time: 65, text: '', isEmpty: true },
+                { time: 66, text: 'Nice 兔 meet you, my little clay friend', tag: 'en' },
+                { time: 73, text: 'From Beijing hutong to the world\'s open hands', tag: 'en' },
+                { time: 81, text: 'Nice 兔 meet you, the story never ends', tag: 'en' },
+                { time: 89, text: 'Gentleness speaks what every heart understands', tag: 'en' },
+                { time: 97, text: '', isEmpty: true },
+                { time: 97, text: 'Nice 兔 meet you, nice to meet you', tag: 'mix' },
+                { time: 105, text: '月亮升起来了，the moon is shining too', tag: 'mix' },
+                { time: 109, text: 'Every clay piece makes a wish come true', tag: 'en' },
+                { time: 112, text: 'Nice 兔 meet you, 世界因为兔而温柔', tag: 'mix' },
+                { time: 120, text: '', isEmpty: true },
+                { time: 120, text: 'Nice 兔 meet you, nice to meet you', tag: 'mix' },
+                { time: 128, text: 'Nice 兔 meet you, nice to meet you', tag: 'mix' },
+                { time: 135, text: 'From Beijing hutong to the world\'s open hands', tag: 'en' },
+                { time: 144, text: 'Nice 兔 meet you, 世界因为兔而温柔', tag: 'mix' },
+                { time: 151, text: 'Nice 兔 meet you', tag: 'mix' },
+                { time: 159, text: 'nice to meet you', tag: 'en' },
+                { time: 165, text: '', isEmpty: true }
             ];
 
             // 渲染歌词
             function renderLyrics() {
                 if (!lyricsContainer) return;
-                lyricsContainer.innerHTML = lyricLines.map((line, idx) => {
-                    const isEmpty = line.trim() === '';
-                    return `<div class="lyric-line ${isEmpty ? 'empty' : ''}" data-index="${idx}">${isEmpty ? '' : `<span class="line-num">${String(idx + 1).padStart(2, ' ')}</span>`}${isEmpty ? '' : line}</div>`;
+                lyricsContainer.innerHTML = lyricsData.map((item, idx) => {
+                    const isEmpty = item.isEmpty;
+                    const timeStr = formatTime(item.time);
+                    const tagHtml = item.tag && item.tag !== 'mix' ? `<span class="bilingual-tag ${item.tag}">${item.tag === 'zh' ? '中' : 'EN'}</span>` : '';
+                    return `<div class="lyric-line ${isEmpty ? 'empty' : ''}" data-index="${idx}" data-time="${item.time}">${isEmpty ? '' : `<span class="line-time">${timeStr}</span>${tagHtml}`}${isEmpty ? '' : item.text}</div>`;
                 }).join('');
             }
             renderLyrics();
 
             // 格式化时间
             function formatTime(sec) {
-                if (!sec || isNaN(sec)) return '0:00';
+                if (sec === undefined || sec === null || isNaN(sec)) return '0:00';
                 const m = Math.floor(sec / 60);
                 const s = Math.floor(sec % 60);
                 return `${m}:${String(s).padStart(2, '0')}`;
             }
 
-            // 更新歌词高亮（基于进度估算）
+            // 更新歌词高亮（基于精确时间戳）
             function updateLyrics(currentTime, duration) {
                 if (!duration || duration === 0) return;
-                const validLines = lyricLines.filter(l => l.trim() !== '');
-                const totalValid = validLines.length;
-                const avgDuration = duration / totalValid;
-                let index = Math.floor(currentTime / avgDuration);
-                if (index >= totalValid) index = totalValid - 1;
-                if (index < 0) index = 0;
 
-                let realIdx = 0;
-                let count = -1;
-                for (let i = 0; i < lyricLines.length; i++) {
-                    if (lyricLines[i].trim() !== '') count++;
-                    if (count === index) { realIdx = i; break; }
+                // 找到当前应该高亮的歌词行
+                let activeIndex = -1;
+                for (let i = 0; i < lyricsData.length; i++) {
+                    if (lyricsData[i].time <= currentTime) {
+                        activeIndex = i;
+                    } else {
+                        break;
+                    }
                 }
 
                 const items = lyricsContainer.querySelectorAll('.lyric-line');
                 items.forEach((el, i) => {
-                    el.classList.toggle('active', i === realIdx && lyricLines[i].trim() !== '');
+                    const item = lyricsData[i];
+                    const isActive = i === activeIndex && !item.isEmpty;
+                    el.classList.toggle('active', isActive);
+                    el.classList.toggle('past', !item.isEmpty && item.time < currentTime && i !== activeIndex);
                 });
 
                 const activeEl = lyricsContainer.querySelector('.lyric-line.active');
                 if (activeEl) {
                     const containerRect = lyricsContainer.getBoundingClientRect();
                     const elRect = activeEl.getBoundingClientRect();
-                    if (elRect.top < containerRect.top + 20 || elRect.bottom > containerRect.bottom - 20) {
+                    if (elRect.top < containerRect.top + 40 || elRect.bottom > containerRect.bottom - 40) {
                         activeEl.scrollIntoView({ block: 'center', behavior: 'smooth' });
                     }
                 }
@@ -2036,16 +2567,20 @@
                 }
             }
 
+            const visualizer = document.getElementById('audioVisualizer');
+
             function updatePlayBtn() {
                 if (audio.error) {
                     playBtn.textContent = '⚠️';
                     playBtn.classList.add('loading');
                     statusEl.textContent = LANG[currentLang].p8_status_error || '⚠️ 音频文件未找到';
+                    if (visualizer) visualizer.className = 'audio-visualizer paused';
                     return;
                 }
                 playBtn.classList.remove('loading');
                 if (audio.paused) {
                     playBtn.textContent = '▶';
+                    if (visualizer) visualizer.className = 'audio-visualizer paused';
                     if (audio.currentTime > 0) {
                         statusEl.textContent = LANG[currentLang].p8_status_paused || '⏸ 已暂停';
                     } else {
@@ -2053,6 +2588,7 @@
                     }
                 } else {
                     playBtn.textContent = '⏸';
+                    if (visualizer) visualizer.className = 'audio-visualizer playing';
                     statusEl.textContent = LANG[currentLang].p8_status_playing || '▶ 播放中...';
                 }
             }
@@ -2124,6 +2660,17 @@
                     e.preventDefault();
                     togglePlay();
                 }
+                // 左右箭头快进/快退
+                if (e.key === 'ArrowLeft' && document.getElementById('page8')?.classList.contains('visible')) {
+                    if (audio.duration) {
+                        audio.currentTime = Math.max(0, audio.currentTime - 5);
+                    }
+                }
+                if (e.key === 'ArrowRight' && document.getElementById('page8')?.classList.contains('visible')) {
+                    if (audio.duration) {
+                        audio.currentTime = Math.min(audio.duration, audio.currentTime + 5);
+                    }
+                }
             });
 
             if (audio.readyState >= 2) {
@@ -2142,6 +2689,84 @@
                 }
             });
         }
+
+        // ======================== 浮动粒子背景 ========================
+        function initParticles() {
+            const container = document.getElementById('particleBg');
+            if (!container) return;
+            const particleCount = 18;
+            for (let i = 0; i < particleCount; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                const size = Math.random() * 20 + 8;
+                p.style.width = size + 'px';
+                p.style.height = size + 'px';
+                p.style.left = Math.random() * 100 + '%';
+                p.style.animationDuration = (Math.random() * 15 + 12) + 's';
+                p.style.animationDelay = (Math.random() * 10) + 's';
+                container.appendChild(p);
+            }
+        }
+        initParticles();
+
+        // ======================== 滚动揭示动画 ========================
+        const revealObserver = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.15 });
+
+        function initRevealAnimations() {
+            document.querySelectorAll('.reveal-up, .reveal-left, .reveal-right, .reveal-scale').forEach(el => {
+                revealObserver.observe(el);
+            });
+        }
+        initRevealAnimations();
+
+        // ======================== 尾声页标签切换 ========================
+        window.showEpilogueTab = function(tabName) {
+            document.querySelectorAll('.epilogue-tab-content').forEach(el => {
+                el.style.display = 'none';
+            });
+            const target = document.getElementById('epilogue-' + tabName);
+            if (target) {
+                target.style.display = 'block';
+                // 触发图表resize
+                setTimeout(() => {
+                    ['graphMaster', 'graphStudent'].forEach(id => {
+                        if (chartInstances[id]) chartInstances[id].resize();
+                    });
+                }, 50);
+            }
+            document.querySelectorAll('.action-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.getAttribute('onclick')?.includes(tabName)) {
+                    btn.classList.add('active');
+                }
+            });
+        };
+
+        // ======================== 鼠标跟随光效 ========================
+        let mouseGlow = null;
+        function initMouseGlow() {
+            if (window.innerWidth <= 850) return;
+            mouseGlow = document.createElement('div');
+            mouseGlow.style.cssText = 'position:fixed;pointer-events:none;z-index:9999;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(212,137,130,0.08) 0%,transparent 70%);transform:translate(-50%,-50%);transition:opacity 0.3s;opacity:0;';
+            document.body.appendChild(mouseGlow);
+            document.addEventListener('mousemove', e => {
+                if (mouseGlow) {
+                    mouseGlow.style.left = e.clientX + 'px';
+                    mouseGlow.style.top = e.clientY + 'px';
+                    mouseGlow.style.opacity = '1';
+                }
+            });
+            document.addEventListener('mouseleave', () => {
+                if (mouseGlow) mouseGlow.style.opacity = '0';
+            });
+        }
+        initMouseGlow();
 
         // ======================== 窗口缩放自适应 ========================
         window.addEventListener('resize', () => {
